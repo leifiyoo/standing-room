@@ -366,7 +366,7 @@ const groups = {
       await s.page.locator("#rooms").scrollIntoViewIfNeeded();
       await wait(2500);
       await s.page.screenshot({ path: `${shots}${name}-start.png`, fullPage: true });
-      check(`Landing ${name}`, await s.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      check(`Landing ${name}`, await s.page.evaluate(() => document.documentElement.scrollWidth <= screen.width));
       await s.load(file);
       await s.page.locator("#play").click();
       await wait(1800);
@@ -379,7 +379,7 @@ const groups = {
           if (r.width && getComputedStyle(e).opacity !== "0" && (r.height < 40 || r.width < 40)) small.push(`${e.id || e.textContent.trim()} ${Math.round(r.width)}x${Math.round(r.height)}`);
         }
         const cut = [...document.querySelectorAll(".button span, .segment span, .slider b, .slider output, .facts, h1, h2, .room-list label")].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth).map((e) => e.textContent);
-        return { over: document.documentElement.scrollWidth - innerWidth, small, cut, font: document.fonts.check("600 20px Instrument Sans") };
+        return { over: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width), small, cut, font: document.fonts.check("600 20px Instrument Sans") };
       });
       check(`View ${name}`, m.over <= 0 && !m.small.length && !m.cut.length && m.font, JSON.stringify(m));
       await s.finish(name);

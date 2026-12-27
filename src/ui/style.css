@@ -290,6 +290,7 @@ dialog p { margin-top: 10px; color: #c4c5c9; font-variant-numeric: tabular-nums;
   .ab { grid-column: 2 / -1; }
   .top .segment label { padding: 0 8px; font-size: 13px; }
 }
+@media (max-width: 400px) { [data-state="ready"] .wordmark { width: min-content; line-height: 1.05; white-space: normal; } }
 @media (max-height: 560px) and (min-width: 761px) { [data-state="ready"] .stage { min-height: 220px; } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
