@@ -1,0 +1,21 @@
+{
+  "name": "standing-room",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node tools/crowd-manifest.mjs",
+    "dev": "vite",
+    "prebuild": "node tools/crowd-manifest.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:sound": "node tests/sound.mjs",
+    "test:app": "node tests/app.mjs",
+    "test:build": "npm run build && node tests/build.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

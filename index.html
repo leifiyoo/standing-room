@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <title>Standing Room: hear your song from the crowd</title>
+    <meta name="description" content="Plays your own song through a concert PA in a room you choose, with the audience around you. Free, no account, and the file stays on your device." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Standing Room" />
+    <meta property="og:description" content="Hear your own song from the crowd. Pick a room, pick a seat, press play." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/ui/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body data-state="empty">
+    <main>
+      <section class="opening" aria-label="Standing Room">
+        <header class="top">
+          <a class="wordmark" href="./">Standing Room</a>
+          <nav class="landing" aria-label="On this page">
+            <a href="#rooms">Rooms</a>
+            <a href="#crowd">Crowd</a>
+            <a href="#questions">Questions</a>
+          </nav>
+          <fieldset class="segment live-only" id="mode">
+            <legend class="hide">Output</legend>
+            <label><input type="radio" name="mode" value="headphones" checked /><span>Headphones</span></label>
+            <label><input type="radio" name="mode" value="speakers" /><span>Speakers</span></label>
+          </fieldset>
+        </header>
+        <h1 class="landing">Hear your song from the crowd</h1>
+        <p class="context landing">Standing Room plays your file through a concert PA in a room you choose, with the audience around you. Put headphones on. The song stays on your device.</p>
+        <div class="action landing">
+          <button class="button" id="pick" type="button"><span>Choose a song</span></button>
+          <p class="hint" id="hint">MP3, WAV, FLAC, M4A or OGG<span class="mouse">, or drop it here</span></p>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <canvas id="flat" aria-hidden="true"></canvas>
+          <input class="landing" type="range" id="seam" min="0" max="100" step="0.5" value="37.5" aria-label="Compare the file with the concert" />
+          <i class="seam-line landing" aria-hidden="true"></i>
+          <span class="tag tag-original landing" aria-hidden="true">Original</span>
+          <span class="tag tag-live landing" aria-hidden="true">Live</span>
+        </div>
+      </section>
+
+      <section class="desk live-only" aria-label="Set up the concert">
+        <fieldset class="venues" id="venues">
+          <legend class="hide">Venue</legend>
+        </fieldset>
+        <div class="seat">
+          <fieldset class="segment" id="positions">
+            <legend class="hide">Seat</legend>
+          </fieldset>
+          <p class="facts" id="facts"></p>
+          <button class="quiet" id="reset" type="button" disabled>Reset sliders</button>
+        </div>
+        <div class="sliders" id="main-sliders"></div>
+        <details class="fine" id="fine">
+          <summary><span>Fine tuning</span></summary>
+          <div class="sliders" id="fine-sliders"></div>
+          <p class="facts" id="clap-note" hidden>This song has no steady beat we can detect, so nobody claps along.</p>
+        </details>
+      </section>
+
+      <div class="landing story">
+        <section class="rooms" id="rooms">
+          <div class="room-view"><canvas id="room-scene" role="img" aria-label="View of the stage from the chosen seat"></canvas></div>
+          <div class="room-pick">
+            <h2>Clap in a room first</h2>
+            <p>One recorded hand clap, played over the PA. Pick a room and hear what comes back.</p>
+            <fieldset class="room-list" id="room-list">
+              <legend class="hide">Room</legend>
+            </fieldset>
+            <button class="button" id="clap" type="button"><span>Play the clap</span></button>
+          </div>
+          <figure class="echo">
+            <canvas id="echo" role="img" aria-labelledby="echo-text"></canvas>
+            <figcaption id="echo-text"></figcaption>
+          </figure>
+        </section>
+
+        <section class="seats">
+          <h2>Walk to another seat</h2>
+          <div class="seat-views" id="seat-views"></div>
+          <p>Further back the sound arrives later, with less treble and more room. The drawing uses the same measurements as the sound.</p>
+        </section>
+
+        <section class="crowd" id="crowd">
+          <h2>The crowd follows the song</h2>
+          <p>People cheer before the first note, shout at a drop and applaud at the end. When the song gets quiet, so do they. They only clap along when the beat is steady.</p>
+          <figure>
+            <div id="crowd-chart" class="chart"></div>
+            <figcaption>Loudness of music and crowd, measured on our own test song in the arena. Every bar is two seconds.</figcaption>
+          </figure>
+        </section>
+
+        <section class="path">
+          <h2>What happens to your song</h2>
+          <dl>
+            <div><dt>PA</dt><dd>Bass goes to the subwoofers, the rest to hanging speakers left and right. A compressor and a little saturation add the push of a loud system.</dd></div>
+            <div><dt>Air</dt><dd>Distance delays the sound and takes treble away. Outdoors, slow wind moves the highs.</dd></div>
+            <div><dt>Room</dt><dd>Floor, walls, ceiling and stands each send the sound back from their own direction. Then the reverb follows.</dd></div>
+            <div><dt>Ears</dt><dd>On headphones, dummy-head measurements put the stage in front of you. Switch to speakers and that step is left out.</dd></div>
+            <div><dt>Volume</dt><dd>Original and live are matched in loudness, so you compare the sound and not the level.</dd></div>
+          </dl>
+        </section>
+
+        <section class="keep">
+          <h2>Keep the recording</h2>
+          <p>Export the whole show as a 24-bit WAV, from the first cheer to the last echo. It’s calculated by the same code you hear while listening.</p>
+        </section>
+
+        <section class="questions" id="questions">
+          <h2>Questions</h2>
+          <div>
+            <details><summary>Is my song uploaded?</summary><p>No. Your browser reads, analyses and plays the file on your device. There is no server that could receive it, and no account.</p></details>
+            <details><summary>Do I need headphones?</summary><p>They work best, because only headphones can place sound around your head. For speakers, use the switch at the top of the player.</p></details>
+            <details><summary>Which files work?</summary><p>MP3, WAV, FLAC, M4A/AAC, OGG and Opus, as far as your browser can decode them. Copy-protected files don’t work.</p></details>
+            <details><summary>How long can a song be?</summary><p>Up to 60 minutes on a computer and 25 on a phone. You get a warning from 20 and 9 minutes, because long files need a lot of memory.</p></details>
+            <details><summary>Are these real venues?</summary><p>No. The rooms are calculated from typical dimensions and materials. They aren’t measurements of an existing hall.</p></details>
+            <details><summary>Is the crowd real?</summary><p>Yes, except for the whistles, which are synthesised. The cheers, shouts and claps are 72 public-domain recordings from Freesound.</p></details>
+          </div>
+        </section>
+
+        <section class="last">
+          <h2 id="last-title"></h2>
+          <button class="button" id="pick-last" type="button"><span>Choose a song</span></button>
+        </section>
+
+        <footer class="foot">
+          <span>Standing Room</span>
+          <a href="https://github.com/leifiyoo/standing-room" rel="noopener">Source code</a>
+          <a href="https://github.com/leifiyoo/standing-room/blob/main/CREDITS.md" rel="noopener">Credits and licences</a>
+        </footer>
+      </div>
+    </main>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <div><strong id="notice-title"></strong><span id="notice-text"></span></div>
+      <button class="icon" id="notice-close" type="button" aria-label="Close message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+      </button>
+    </div>
+
+    <section class="dock live-only" aria-label="Player">
+      <button class="play" id="play" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.2v13.6L19 12z" /><path class="i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" /></svg>
+      </button>
+      <div class="track">
+        <div class="title"><strong id="song-name"></strong><button class="quiet" id="change" type="button">Change song</button></div>
+        <div class="wave" id="wave" role="slider" tabindex="0" aria-label="Position in the song" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas></canvas></div>
+        <div class="times"><span id="now">0:00</span><span id="phase"></span><span id="total">0:00</span></div>
+      </div>
+      <fieldset class="segment ab" id="side">
+        <legend class="hide">Compare</legend>
+        <label><input type="radio" name="side" value="original" /><span>Original</span></label>
+        <label><input type="radio" name="side" value="live" checked /><span>Live</span></label>
+      </fieldset>
+      <label class="volume" id="volume-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" /></svg>
+        <span class="hide">Volume</span>
+        <input type="range" id="volume" min="0" max="100" value="85" />
+      </label>
+      <button class="button second" id="export" type="button"><span>Export</span></button>
+    </section>
+
+    <dialog id="export-dialog" aria-labelledby="export-title">
+      <h2 id="export-title">Save the concert as WAV</h2>
+      <p id="export-text"></p>
+      <div class="progress" id="export-progress" role="progressbar" aria-label="Export" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+      <div class="actions">
+        <button class="button second" id="export-cancel" type="button"><span>Cancel</span></button>
+        <button class="button" id="export-start" type="button"><span>Export</span></button>
+      </div>
+    </dialog>
+
+    <dialog id="size-dialog" aria-labelledby="size-title">
+      <h2 id="size-title">This file is very long</h2>
+      <p id="size-text"></p>
+      <div class="actions">
+        <button class="button second" id="size-no" type="button"><span>Choose another</span></button>
+        <button class="button" id="size-yes" type="button"><span>Load anyway</span></button>
+      </div>
+    </dialog>
+
+    <div class="drop" id="drop" aria-hidden="true"><span>Drop the song here</span></div>
+    <input type="file" id="file" class="hide" tabindex="-1" aria-hidden="true" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus" />
+    <noscript>Standing Room needs JavaScript to calculate the sound.</noscript>
+  </body>
+</html>
